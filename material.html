@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love You - Material</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Material+Symbols+Outlined&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "@material/web/": "https://esm.run/@material/web/"
+      }
+    }
+  </script>
+  <script type="module">
+    import '@material/web/button/filled-button.js';
+    import '@material/web/button/outlined-button.js';
+    import '@material/web/card/elevated-card.js';
+    import '@material/web/chips/chip-set.js';
+    import '@material/web/chips/assist-chip.js';
+    import '@material/web/progress/linear-progress.js';
+    import '@material/web/divider/divider.js';
+    import '@material/web/ripple/ripple.js';
+    import '@material/web/icon/icon.js';
+  </script>
+  <style>
+    :root {
+      --md-sys-color-primary: #6750a4;
+      --md-sys-color-surface: #1c1b1f;
+      --md-filled-button-container-color: #6750a4;
+      --md-filled-button-label-text-color: #fff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #1c1b1f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 20px;
+      font-family: 'Roboto', sans-serif;
+      color: #e6e1e5;
+      overflow: hidden;
+    }
+
+    /* top bar */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 64px;
+      background: #2b2930;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+      z-index: 10;
+    }
+
+    .top-bar .title {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #e6e1e5;
+      letter-spacing: .01em;
+    }
+
+    .top-bar .material-symbols-outlined {
+      color: #cac4d0;
+      font-size: 1.5rem;
+    }
+
+    .music-bar {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 24px;
+      margin-left: auto;
+    }
+
+    .music-bar span {
+      width: 3px;
+      background: #d0bcff;
+      border-radius: 2px;
+      display: inline-block;
+      height: 6px;
+    }
+
+    /* main content */
+    .content {
+      margin-top: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 16px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* material card */
+    md-elevated-card {
+      width: 100%;
+      border-radius: 28px;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+
+    md-elevated-card:hover { transform: scale(1.02); }
+    md-elevated-card:active { transform: scale(0.98); }
+
+    .card-inner {
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #4a4458, #6750a4, #9a82db);
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    .card-icon {
+      font-size: 3rem;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #fff;
+      letter-spacing: .02em;
+      z-index: 1;
+      text-align: center;
+      transition: transform .15s, opacity .15s;
+    }
+
+    .card-sub {
+      font-size: .85rem;
+      color: rgba(255,255,255,.65);
+      z-index: 1;
+    }
+
+    /* progress bar */
+    .progress-wrap {
+      width: 100%;
+    }
+
+    .progress-label {
+      font-size: .75rem;
+      color: #cac4d0;
+      margin-bottom: 6px;
+      letter-spacing: .05em;
+    }
+
+    md-linear-progress {
+      width: 100%;
+      --md-linear-progress-active-indicator-color: #d0bcff;
+      --md-linear-progress-track-color: #49454f;
+    }
+
+    /* chip set */
+    md-chip-set {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    md-assist-chip {
+      --md-assist-chip-container-color: #2b2930;
+      --md-assist-chip-label-text-color: #cac4d0;
+      --md-assist-chip-outline-color: #49454f;
+    }
+
+    /* stat cards */
+    .stat-box {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .stat-card {
+      background: #2b2930;
+      border: 1px solid #49454f;
+      border-radius: 16px;
+      padding: 12px 16px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .stat-card .val {
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: #d0bcff;
+      display: block;
+    }
+
+    .stat-card .lbl {
+      font-size: .65rem;
+      color: #938f99;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    /* buttons */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* tooltip */
+    .tooltip {
+      position: fixed;
+      background: #2b2930;
+      border: 1px solid #49454f;
+      color: #e6e1e5;
+      font-family: 'Roboto', sans-serif;
+      font-size: .85rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,.4);
+    }
+
+    /* heart */
+    .heart {
+      position: fixed;
+      font-size: 1.4rem;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* dev badge */
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #49454f;
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: .75rem;
+      color: #938f99;
+      letter-spacing: .1em;
+    }
+
+    .dev-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #d0bcff;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: .4; }
+      50%      { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- top app bar -->
+<div class="top-bar">
+  <span class="material-symbols-outlined">widgets</span>
+  <span class="title">Material + jQuery + Lodash</span>
+  <div class="music-bar" id="musicBar">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- main card -->
+  <md-elevated-card id="mainCard">
+    <div class="card-inner">
+      <div class="card-icon" id="cardIcon">⚡</div>
+      <div class="card-title" id="cardTitle">Hello Material!</div>
+      <div class="card-sub" id="cardSub">click the card for surprise</div>
+    </div>
+  </md-elevated-card>
+
+  <!-- progress bar -->
+  <div class="progress-wrap">
+    <div class="progress-label">click power</div>
+    <md-linear-progress id="progressBar" value="0"></md-linear-progress>
+  </div>
+
+  <!-- chips -->
+  <md-chip-set id="chipSet">
+    <md-assist-chip label="Material Web"></md-assist-chip>
+    <md-assist-chip label="jQuery"></md-assist-chip>
+    <md-assist-chip label="Lodash"></md-assist-chip>
+  </md-chip-set>
+
+  <!-- stat box -->
+  <div class="stat-box" id="statBox" style="display:none">
+    <div class="stat-card">
+      <span class="val" id="statAvg">0s</span>
+      <span class="lbl">avg delay</span>
+    </div>
+    <div class="stat-card">
+      <span class="val" id="statMax">0s</span>
+      <span class="lbl">fastest</span>
+    </div>
+    <div class="stat-card">
+      <span class="val" id="statStreak">0x</span>
+      <span class="lbl">last 3s</span>
+    </div>
+  </div>
+
+  <!-- buttons -->
+  <div class="btn-row">
+    <md-filled-button id="btnReset">
+      <span class="material-symbols-outlined" slot="icon">refresh</span>
+      Reset
+    </md-filled-button>
+    <md-outlined-button id="btnShuffle">
+      <span class="material-symbols-outlined" slot="icon">shuffle</span>
+      Shuffle
+    </md-outlined-button>
+  </div>
+
+  <div class="dev-badge">
+    <span class="dot"></span>
+    developed by Fahril ⚡
+  </div>
+
+</div>
+
+<!-- tooltip -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  const messages = [
+    "Hello Material! 🎨",
+    "Click Me! 🚀",
+    "Material Design ✨",
+    "Keep Clicking! 😄",
+    "You're a Dev 💻",
+    "Lodash Is Cool 🔧",
+  ];
+
+  const gradients = [
+    "linear-gradient(135deg, #4a4458, #6750a4, #9a82db)",
+    "linear-gradient(135deg, #1f6feb, #388bfd, #58a6ff)",
+    "linear-gradient(135deg, #1a6b3c, #4fc08d, #a0e5c8)",
+    "linear-gradient(135deg, #db6d28, #f0883e, #ffa657)",
+    "linear-gradient(135deg, #da3633, #f85149, #ff7b72)",
+  ];
+
+  const tooltipMessages = [
+    "material approved! 🎨",
+    "nice click dev! 🎯",
+    "lodash + material 🔥",
+    "smooth! 😎",
+    "fahril mode on 💻",
+    "keep going! 💪",
+  ];
+
+  const icons  = ['⚡', '🚀', '💻', '🔥', '✨', '🎯', '🎨'];
+  const emojis = ['⚡', '🚀', '💻', '🔥', '✨', '🎯', '💚'];
+
+  let clickCount = 0;
+  const clickTimestamps = [];
+
+  // Lodash: debounce stat update
+  const updateStats = _.debounce((timestamps) => {
+    if (timestamps.length < 2) return;
+    const gaps   = _.zipWith(_.tail(timestamps), _.initial(timestamps), (a, b) => _.round((a - b) / 1000, 1));
+    const avg    = _.round(_.mean(gaps), 1);
+    const max    = _.round(_.min(gaps), 1);
+    const now    = Date.now();
+    const recent = _.filter(timestamps, t => now - t < 3000);
+    const streak = _.size(recent);
+
+    $('#statAvg').text(avg + 's');
+    $('#statMax').text(max + 's');
+    $('#statStreak').text(streak + 'x');
+    $('#statBox').show();
+  }, 300);
+
+  // jQuery: music bar
+  setInterval(() => {
+    $('#musicBar span').each(function () {
+      $(this).animate({ height: _.random(4, 24) }, 200);
+    });
+  }, 300);
+
+  // jQuery: tooltip ikut mouse
+  $(document).on('mousemove', (e) => {
+    $('#tooltip').css({ left: e.clientX + 14, top: e.clientY + 14 });
+  });
+
+  // click card
+  $('#mainCard').on('click', function (e) {
+    const now = Date.now();
+    clickTimestamps.push(now);
+    clickCount++;
+
+    // Lodash: acak konten
+    const msg  = _.sample(messages);
+    const grad = _.sample(gradients);
+    const icon = _.sample(icons);
+
+    // jQuery: update konten
+    $('#cardTitle').css({ transform: 'scale(0.8)', opacity: 0.5 });
+    setTimeout(() => {
+      $('#cardTitle').text(msg).css({ transform: 'scale(1)', opacity: 1 });
+    }, 150);
+    $('#cardIcon').text(icon);
+    $('#cardSub').text(`clicked ${clickCount} times 🚀`);
+    $('.card-inner').css('background', grad);
+
+    // progress bar — max 20 klik
+    const progress = Math.min(clickCount / 20, 1);
+    document.querySelector('md-linear-progress').value = progress;
+
+    // jQuery: shake card
+    let shakes = 0;
+    const shake = setInterval(() => {
+      $(this).css('transform', shakes % 2 === 0 ? 'rotate(-2deg) scale(1.02)' : 'rotate(2deg) scale(1.02)');
+      shakes++;
+      if (shakes > 5) {
+        clearInterval(shake);
+        $(this).css({ transform: '', transition: 'transform .2s' });
+      }
+    }, 60);
+
+    // jQuery: tooltip
+    $('#tooltip').text(_.sample(tooltipMessages)).fadeIn(200).delay(1000).fadeOut(400);
+
+    // Lodash: spawn hearts
+    _.times(6, (i) => {
+      const heart = $('<div class="heart">').text(_.sample(emojis));
+      heart.css({
+        left: e.clientX + _.random(-40, 40),
+        top:  e.clientY,
+      });
+      $('body').append(heart);
+      heart.animate({ top: '-=180px', opacity: 0 }, 1200, () => heart.remove());
+    });
+
+    updateStats(clickTimestamps);
+  });
+
+  // reset button
+  $('#btnReset').on('click', () => {
+    clickCount = 0;
+    clickTimestamps.length = 0;
+    $('#cardTitle').text('Hello Material!');
+    $('#cardIcon').text('⚡');
+    $('#cardSub').text('click the card for surprise');
+    $('.card-inner').css('background', gradients[0]);
+    document.querySelector('md-linear-progress').value = 0;
+    $('#statBox').hide();
+  });
+
+  // shuffle button
+  $('#btnShuffle').on('click', () => {
+    $('.card-inner').css('background', _.sample(gradients));
+    $('#cardTitle').text(_.sample(messages));
+    $('#cardIcon').text(_.sample(icons));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love You - Vue</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.prod.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0d1117;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 24px;
+      overflow: hidden;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .card {
+      width: 90%;
+      max-width: 420px;
+      height: 280px;
+      border-radius: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      animation: floatUp 1s cubic-bezier(.22,1,.36,1) both;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .card:hover { transform: scale(1.03); }
+    .card:active { transform: scale(0.97); }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    .card-text {
+      font-style: italic;
+      font-size: 2.5rem;
+      color: #fff;
+      letter-spacing: 0.1em;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+      position: relative;
+      z-index: 1;
+      transition: transform .15s, opacity .15s;
+    }
+
+    .badge {
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: .1em;
+      transition: color .3s, transform .2s;
+    }
+
+    .badge.pop {
+      color: #4fc08d;
+      transform: scale(1.1);
+    }
+
+    .music-bar {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 30px;
+    }
+
+    .music-bar span {
+      width: 4px;
+      background: linear-gradient(to top, #4fc08d, #a0e5c8);
+      border-radius: 2px;
+      display: inline-block;
+      height: 8px;
+    }
+
+    .stat-box {
+      display: flex;
+      gap: 16px;
+    }
+
+    .stat-item {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(79,192,141,.15);
+      border-radius: 14px;
+      padding: 10px 18px;
+      text-align: center;
+    }
+
+    .stat-item .val {
+      font-size: 1.4rem;
+      color: #4fc08d;
+      display: block;
+    }
+
+    .stat-item .lbl {
+      font-size: .7rem;
+      color: rgba(255,255,255,.3);
+      letter-spacing: .1em;
+    }
+
+    .heart {
+      position: fixed;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .tooltip {
+      position: fixed;
+      background: rgba(79,192,141,0.1);
+      border: 1px solid rgba(79,192,141,0.3);
+      color: rgba(255,255,255,0.8);
+      font-style: italic;
+      font-size: .9rem;
+      padding: 8px 16px;
+      border-radius: 99px;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .vue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(79,192,141,.2);
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-size: .75rem;
+      letter-spacing: .12em;
+      color: rgba(255,255,255,.3);
+    }
+
+    .vue-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #4fc08d;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    .dev-credit {
+      font-style: italic;
+      font-size: .8rem;
+      color: rgba(255,255,255,.2);
+      letter-spacing: .1em;
+    }
+
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: .5; }
+      50%      { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <!-- music bar -->
+  <div class="music-bar" id="musicBar">
+    <span v-for="n in 7" :key="n"></span>
+  </div>
+
+  <!-- card -->
+  <div
+    id="vueCard"
+    class="card"
+    :style="{ background: currentGradient, boxShadow: '0 20px 60px rgba(79,192,141,0.3)' }"
+    @click="handleClick"
+  >
+    <span
+      class="card-text"
+      :style="{ transform: textPop ? 'scale(0.8)' : 'scale(1)', opacity: textPop ? 0.5 : 1 }"
+    >
+      {{ currentMessage }}
+    </span>
+  </div>
+
+  <!-- badge -->
+  <div class="badge" id="badge">
+    {{ clickCount === 0 ? 'click the card ✨' : `clicked ${clickCount} times 🚀` }}
+  </div>
+
+  <!-- stats — muncul setelah klik ke-2 -->
+  <div class="stat-box" v-if="clickCount >= 2">
+    <div class="stat-item">
+      <span class="val">{{ stats.avg }}s</span>
+      <span class="lbl">avg delay</span>
+    </div>
+    <div class="stat-item">
+      <span class="val">{{ stats.max }}s</span>
+      <span class="lbl">fastest click</span>
+    </div>
+    <div class="stat-item">
+      <span class="val">{{ stats.streak }}x</span>
+      <span class="lbl">last 3 secs</span>
+    </div>
+  </div>
+
+  <!-- vue powered badge -->
+  <div class="vue-badge">
+    <span class="dot"></span>
+    powered by Vue 3
+  </div>
+
+  <div class="dev-credit">developed by Fahril ⚡</div>
+
+  <!-- hearts -->
+  <div
+    v-for="h in hearts"
+    :key="h.id"
+    :id="'heart-' + h.id"
+    class="heart"
+    :style="{ left: h.x + 'px', top: h.y + 'px' }"
+  >{{ h.emoji }}</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  const { createApp, ref, computed, onMounted } = Vue;
+
+  const messages = [
+    "Hello Vue! 💚",
+    "Vue Is Awesome ⚡",
+    "Reactive! 🔄",
+    "Keep Clicking! 😄",
+    "You're a Dev 💻",
+    "Vue + jQuery 🤝",
+  ];
+
+  const gradients = [
+    "linear-gradient(135deg, #1a6b3c, #4fc08d, #a0e5c8)",
+    "linear-gradient(135deg, #1f6feb, #388bfd, #58a6ff)",
+    "linear-gradient(135deg, #8957e5, #a371f7, #d2a8ff)",
+    "linear-gradient(135deg, #db6d28, #f0883e, #ffa657)",
+    "linear-gradient(135deg, #da3633, #f85149, #ff7b72)",
+  ];
+
+  const tooltipMessages = [
+    "vue approved! 💚",
+    "reactive click! ⚡",
+    "nice one dev! 🎯",
+    "lodash + vue = 🔥",
+    "smooth! 😎",
+    "fahril mode on 💻",
+  ];
+
+  const emojis = ['⚡', '🚀', '💻', '🔥', '✨', '🎯', '💚'];
+
+  createApp({
+    setup() {
+      const clickCount     = ref(0);
+      const currentMessage = ref(messages[0]);
+      const currentGradient = ref(gradients[0]);
+      const textPop        = ref(false);
+      const hearts         = ref([]);
+      const stats          = ref({ avg: 0, max: 0, streak: 0 });
+      const clickTimestamps = [];
+
+      // jQuery: music bar animasi
+      onMounted(() => {
+        setInterval(() => {
+          $('#musicBar span').each(function () {
+            const h = _.random(4, 28);
+            $(this).animate({ height: h }, 200);
+          });
+        }, 300);
+
+        // jQuery: tooltip ikut mouse
+        $(document).on('mousemove', (e) => {
+          $('#tooltip').css({ left: e.clientX + 14, top: e.clientY + 14 });
+        });
+      });
+
+      // Lodash: debounce stat update
+      const updateStats = _.debounce((timestamps) => {
+        if (timestamps.length < 2) return;
+        const gaps   = _.zipWith(_.tail(timestamps), _.initial(timestamps), (a, b) => _.round((a - b) / 1000, 1));
+        const avg    = _.round(_.mean(gaps), 1);
+        const max    = _.round(_.min(gaps), 1);
+        const now    = Date.now();
+        const recent = _.filter(timestamps, t => now - t < 3000);
+        stats.value  = { avg, max, streak: _.size(recent) };
+      }, 300);
+
+      const handleClick = (e) => {
+        const now = Date.now();
+        clickTimestamps.push(now);
+        updateStats(clickTimestamps);
+
+        clickCount.value++;
+
+        // Lodash: acak pesan & gradient
+        currentMessage.value  = _.sample(messages);
+        currentGradient.value = _.sample(gradients);
+
+        // Vue: text pop
+        textPop.value = true;
+        setTimeout(() => textPop.value = false, 150);
+
+        // jQuery: shake card
+        let shakes = 0;
+        const shake = setInterval(() => {
+          $('#vueCard').css('transform', shakes % 2 === 0 ? 'rotate(-2deg) scale(1.02)' : 'rotate(2deg) scale(1.02)');
+          shakes++;
+          if (shakes > 5) {
+            clearInterval(shake);
+            $('#vueCard').css({ transform: '', transition: 'transform .2s, box-shadow .2s' });
+          }
+        }, 60);
+
+        // jQuery: tooltip
+        const tip = _.sample(tooltipMessages);
+        $('#tooltip').text(tip).fadeIn(200).delay(1000).fadeOut(400);
+
+        // jQuery: badge pop
+        $('#badge').addClass('pop');
+        setTimeout(() => $('#badge').removeClass('pop'), 400);
+
+        // Lodash: spawn hearts
+        const newHearts = _.times(6, (i) => ({
+          id: now + i,
+          x: e.clientX + _.random(-40, 40),
+          y: e.clientY,
+          emoji: _.sample(emojis),
+        }));
+
+        hearts.value = [...hearts.value, ...newHearts];
+
+        newHearts.forEach(h => {
+          setTimeout(() => {
+            $(`#heart-${h.id}`).animate({ top: '-=180px', opacity: 0 }, 1200, () => {
+              $(`#heart-${h.id}`).remove();
+            });
+          }, 50);
+        });
+
+        setTimeout(() => {
+          hearts.value = hearts.value.filter(h => !newHearts.find(n => n.id === h.id));
+        }, 1400);
+      };
+
+      return { clickCount, currentMessage, currentGradient, textPop, hearts, stats, handleClick };
+    }
+  }).mount('#app');
+</script>
+</body>
+</html>

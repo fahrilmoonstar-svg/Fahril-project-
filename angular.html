@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="loveApp">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love You - AngularJS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0f1117;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 20px;
+      font-family: 'Roboto', sans-serif;
+      color: #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* top bar */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: #1a1f2e;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 12px;
+      border-bottom: 1px solid rgba(99,179,237,.15);
+      z-index: 10;
+    }
+
+    .top-bar .ng-logo {
+      font-size: 1.4rem;
+    }
+
+    .top-bar .title {
+      font-family: 'Roboto Mono', monospace;
+      font-size: .95rem;
+      color: #e2e8f0;
+      letter-spacing: .05em;
+    }
+
+    .top-bar .title span {
+      color: #f05252;
+    }
+
+    .music-bar {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+      height: 24px;
+      margin-left: auto;
+    }
+
+    .music-bar div {
+      width: 3px;
+      background: linear-gradient(to top, #f05252, #fc8181);
+      border-radius: 2px;
+      height: 6px;
+    }
+
+    /* content */
+    .content {
+      margin-top: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 16px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* angular badge top */
+    .ng-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(240,82,82,.08);
+      border: 1px solid rgba(240,82,82,.25);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: .75rem;
+      color: #fc8181;
+      letter-spacing: .08em;
+      width: 100%;
+    }
+
+    .ng-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #f05252;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    /* card */
+    .card {
+      width: 100%;
+      border-radius: 20px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 32px rgba(240,82,82,.2);
+    }
+
+    .card:hover { transform: scale(1.02); }
+    .card:active { transform: scale(0.98); }
+
+    .card-inner {
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    .card-icon { font-size: 3rem; z-index: 1; }
+
+    .card-title {
+      font-size: 1.9rem;
+      font-weight: 500;
+      color: #fff;
+      z-index: 1;
+      text-align: center;
+      transition: transform .15s, opacity .15s;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .card-sub {
+      font-size: .8rem;
+      color: rgba(255,255,255,.55);
+      z-index: 1;
+      font-family: 'Roboto Mono', monospace;
+      letter-spacing: .05em;
+    }
+
+    /* ng-model input */
+    .input-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: .72rem;
+      color: #718096;
+      letter-spacing: .08em;
+    }
+
+    .ng-input {
+      width: 100%;
+      background: #1a1f2e;
+      border: 1px solid rgba(240,82,82,.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      font-family: 'Roboto Mono', monospace;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .ng-input:focus { border-color: #f05252; }
+
+    .ng-preview {
+      font-family: 'Roboto Mono', monospace;
+      font-size: .8rem;
+      color: #fc8181;
+      letter-spacing: .05em;
+    }
+
+    /* stat box */
+    .stat-box {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-card {
+      background: #1a1f2e;
+      border: 1px solid rgba(240,82,82,.15);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .stat-card .val {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #fc8181;
+      display: block;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .stat-card .lbl {
+      font-size: .62rem;
+      color: #4a5568;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    /* buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Roboto Mono', monospace;
+      font-size: .8rem;
+      letter-spacing: .05em;
+      transition: transform .15s, opacity .15s;
+    }
+
+    .btn:hover { opacity: .85; }
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary { background: #f05252; color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(240,82,82,.4);
+      color: #fc8181;
+    }
+
+    /* tooltip */
+    .tooltip {
+      position: fixed;
+      background: #1a1f2e;
+      border: 1px solid rgba(240,82,82,.3);
+      color: #fc8181;
+      font-family: 'Roboto Mono', monospace;
+      font-size: .78rem;
+      padding: 7px 14px;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      letter-spacing: .05em;
+    }
+
+    /* heart */
+    .heart {
+      position: fixed;
+      font-size: 1.3rem;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* dev badge */
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #2d3748;
+      border-radius: 99px;
+      padding: 6px 16px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: .72rem;
+      color: #4a5568;
+      letter-spacing: .1em;
+    }
+
+    .dev-badge .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #f05252;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: .3; }
+      50%      { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- top bar -->
+<div class="top-bar">
+  <span class="ng-logo">🅰️</span>
+  <span class="title">ng-app <span>loveApp</span></span>
+  <div class="music-bar" id="musicBar">
+    <div></div><div></div><div></div>
+    <div></div><div></div><div></div><div></div>
+  </div>
+</div>
+
+<!-- angular app -->
+<div class="content" ng-controller="LoveCtrl as ctrl">
+
+  <!-- ng badge -->
+  <div class="ng-badge">
+    <span class="dot"></span>
+    AngularJS 1.8 · jQuery · Lodash · two-way binding active
+  </div>
+
+  <!-- card -->
+  <div class="card" id="ngCard" ng-click="ctrl.handleClick($event)">
+    <div class="card-inner" ng-style="{ background: ctrl.currentGradient }">
+      <div class="card-icon">{{ ctrl.currentIcon }}</div>
+      <div
+        class="card-title"
+        ng-style="{ transform: ctrl.textPop ? 'scale(0.8)' : 'scale(1)', opacity: ctrl.textPop ? 0.5 : 1 }"
+      >{{ ctrl.currentMessage }}</div>
+      <div class="card-sub">
+        {{ ctrl.clickCount === 0 ? 'click the card ✨' : 'clicked ' + ctrl.clickCount + ' times 🚀' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- ng-model two way binding input -->
+  <div class="input-wrap">
+    <div class="input-label">// ng-model · two-way binding</div>
+    <input
+      class="ng-input"
+      type="text"
+      ng-model="ctrl.customMsg"
+      placeholder="type your own message..."
+    />
+    <div class="ng-preview" ng-show="ctrl.customMsg">
+      preview → {{ ctrl.customMsg }}
+    </div>
+  </div>
+
+  <!-- stat box -->
+  <div class="stat-box" ng-show="ctrl.clickCount >= 2">
+    <div class="stat-card">
+      <span class="val">{{ ctrl.stats.avg }}s</span>
+      <span class="lbl">avg delay</span>
+    </div>
+    <div class="stat-card">
+      <span class="val">{{ ctrl.stats.max }}s</span>
+      <span class="lbl">fastest</span>
+    </div>
+    <div class="stat-card">
+      <span class="val">{{ ctrl.stats.streak }}x</span>
+      <span class="lbl">last 3s</span>
+    </div>
+  </div>
+
+  <!-- buttons -->
+  <div class="btn-row">
+    <button class="btn btn-primary" ng-click="ctrl.reset()">⟳ Reset</button>
+    <button class="btn btn-outline" ng-click="ctrl.shuffle()">⇄ Shuffle</button>
+    <button class="btn btn-outline" ng-click="ctrl.applyCustom()" ng-show="ctrl.customMsg">✓ Apply</button>
+  </div>
+
+  <div class="dev-badge">
+    <span class="dot"></span>
+    developed by Fahril ⚡
+  </div>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  angular.module('loveApp', [])
+    .controller('LoveCtrl', ['$scope', '$interval', function($scope, $interval) {
+      const ctrl = this;
+
+      const messages = [
+        "Hello Angular! 🅰️",
+        "Two-Way Binding! 🔄",
+        "Click Me! 🚀",
+        "AngularJS Rules 💪",
+        "You're a Dev 💻",
+        "Lodash + ng 🔧",
+      ];
+
+      const gradients = [
+        "linear-gradient(135deg, #7b1d1d, #f05252, #fc8181)",
+        "linear-gradient(135deg, #1f6feb, #388bfd, #58a6ff)",
+        "linear-gradient(135deg, #1a6b3c, #4fc08d, #a0e5c8)",
+        "linear-gradient(135deg, #8957e5, #a371f7, #d2a8ff)",
+        "linear-gradient(135deg, #db6d28, #f0883e, #ffa657)",
+      ];
+
+      const tooltipMessages = [
+        "ng-click fired! 🅰️",
+        "two-way binding! 🔄",
+        "lodash approved ✅",
+        "fahril mode on 💻",
+        "angular + jquery 🤝",
+        "keep clicking! 🚀",
+      ];
+
+      const icons  = ['🅰️', '🚀', '💻', '🔥', '✨', '🎯', '🔄'];
+      const emojis = ['⚡', '🚀', '💻', '🔥', '✨', '🎯', '🅰️'];
+
+      // state
+      ctrl.clickCount     = 0;
+      ctrl.currentMessage = messages[0];
+      ctrl.currentGradient = gradients[0];
+      ctrl.currentIcon    = icons[0];
+      ctrl.textPop        = false;
+      ctrl.customMsg      = '';
+      ctrl.stats          = { avg: 0, max: 0, streak: 0 };
+
+      const clickTimestamps = [];
+
+      // Lodash: debounce stat
+      const updateStats = _.debounce((timestamps) => {
+        if (timestamps.length < 2) return;
+        const gaps   = _.zipWith(_.tail(timestamps), _.initial(timestamps), (a, b) => _.round((a - b) / 1000, 1));
+        const avg    = _.round(_.mean(gaps), 1);
+        const max    = _.round(_.min(gaps), 1);
+        const now    = Date.now();
+        const recent = _.filter(timestamps, t => now - t < 3000);
+        $scope.$apply(() => {
+          ctrl.stats = { avg, max, streak: _.size(recent) };
+        });
+      }, 300);
+
+      // jQuery: music bar
+      $interval(() => {
+        $('#musicBar div').each(function () {
+          $(this).animate({ height: _.random(4, 24) }, 200);
+        });
+      }, 300);
+
+      // jQuery: tooltip ikut mouse
+      $(document).on('mousemove', (e) => {
+        $('#tooltip').css({ left: e.clientX + 14, top: e.clientY + 14 });
+      });
+
+      // handle click
+      ctrl.handleClick = function(e) {
+        const now = Date.now();
+        clickTimestamps.push(now);
+        ctrl.clickCount++;
+
+        // Lodash: acak
+        ctrl.currentMessage  = _.sample(messages);
+        ctrl.currentGradient = _.sample(gradients);
+        ctrl.currentIcon     = _.sample(icons);
+
+        // text pop
+        ctrl.textPop = true;
+        setTimeout(() => $scope.$apply(() => ctrl.textPop = false), 150);
+
+        // jQuery: shake
+        let shakes = 0;
+        const shake = setInterval(() => {
+          $('#ngCard').css('transform', shakes % 2 === 0 ? 'rotate(-2deg) scale(1.02)' : 'rotate(2deg) scale(1.02)');
+          shakes++;
+          if (shakes > 5) {
+            clearInterval(shake);
+            $('#ngCard').css({ transform: '', transition: 'transform .2s' });
+          }
+        }, 60);
+
+        // jQuery: tooltip
+        $('#tooltip').text(_.sample(tooltipMessages)).fadeIn(200).delay(1000).fadeOut(400);
+
+        // Lodash: hearts
+        _.times(6, (i) => {
+          const heart = $('<div class="heart">').text(_.sample(emojis));
+          heart.css({ left: e.clientX + _.random(-40, 40), top: e.clientY });
+          $('body').append(heart);
+          heart.animate({ top: '-=180px', opacity: 0 }, 1200, () => heart.remove());
+        });
+
+        updateStats(clickTimestamps);
+      };
+
+      // reset
+      ctrl.reset = function() {
+        ctrl.clickCount      = 0;
+        ctrl.currentMessage  = messages[0];
+        ctrl.currentGradient = gradients[0];
+        ctrl.currentIcon     = icons[0];
+        ctrl.customMsg       = '';
+        ctrl.stats           = { avg: 0, max: 0, streak: 0 };
+        clickTimestamps.length = 0;
+      };
+
+      // shuffle
+      ctrl.shuffle = function() {
+        ctrl.currentMessage  = _.sample(messages);
+        ctrl.currentGradient = _.sample(gradients);
+        ctrl.currentIcon     = _.sample(icons);
+      };
+
+      // apply custom message dari input
+      ctrl.applyCustom = function() {
+        if (ctrl.customMsg) {
+          ctrl.currentMessage = ctrl.customMsg;
+          ctrl.customMsg = '';
+        }
+      };
+
+    }]);
+</script>
+</body>
+</html>

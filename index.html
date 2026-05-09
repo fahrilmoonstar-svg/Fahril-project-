@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love You</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['Cormorant Garamond', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes heartFly {
+      0%   { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-180px) scale(0.4); }
+    }
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes blink {
+      0%,100% { opacity: .4; }
+      50%      { opacity: 1; }
+    }
+    .shimmer::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    .heart {
+      position: fixed;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 99;
+      animation: heartFly 1.2s ease-out forwards;
+    }
+    .card-anim { animation: floatUp 1s cubic-bezier(.22,1,.36,1) both; }
+    .dot-blink { animation: blink 2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0d1117] text-slate-200 flex flex-col items-center justify-center gap-6 overflow-hidden">
+
+  <div id="root"></div>
+  <div id="tooltip" class="fixed text-xs font-mono px-4 py-2 rounded-lg border border-blue-500/30 bg-[#161b22] text-blue-400 pointer-events-none z-[999] hidden"></div>
+
+  <script type="text/babel">
+    const { useState, useCallback, useEffect, useRef } = React;
+
+    const messages = [
+      "Hello World 👋",
+      "Click Me! 🚀",
+      "React + Tailwind ⚛️",
+      "Lodash Is Cool 🔧",
+      "Keep Clicking! 😄",
+      "You're a Dev 💻",
+    ];
+
+    const gradients = [
+      "linear-gradient(135deg, #1f6feb, #388bfd, #58a6ff)",
+      "linear-gradient(135deg, #238636, #2ea043, #56d364)",
+      "linear-gradient(135deg, #8957e5, #a371f7, #d2a8ff)",
+      "linear-gradient(135deg, #db6d28, #f0883e, #ffa657)",
+      "linear-gradient(135deg, #da3633, #f85149, #ff7b72)",
+    ];
+
+    const tooltipMessages = [
+      "nice click! 🎯",
+      "you're on fire 🔥",
+      "keep going! 💪",
+      "smooth! 😎",
+      "dev mode activated 💻",
+      "tailwind approved ✅",
+    ];
+
+    const emojis = ['⚡', '🚀', '💻', '🔥', '✨', '🎯', '⚛️'];
+
+    function MusicBar() {
+      return (
+        <div className="flex gap-1 items-end h-8" id="musicBar">
+          {[...Array(7)].map((_, i) => (
+            <span key={i} className="w-1 rounded-sm inline-block bg-gradient-to-t from-blue-500 to-blue-300" style={{height:'8px'}}></span>
+          ))}
+        </div>
+      );
+    }
+
+    function App() {
+      const [msgIndex, setMsgIndex]     = useState(0);
+      const [gradIndex, setGradIndex]   = useState(0);
+      const [clickCount, setClickCount] = useState(0);
+      const [hearts, setHearts]         = useState([]);
+      const [textPop, setTextPop]       = useState(false);
+
+      const clickTimestamps = useRef([]);
+      const [stats, setStats] = useState({ avg: 0, max: 0, streak: 0 });
+
+      const updateStats = useCallback(
+        _.debounce((timestamps) => {
+          if (timestamps.length < 2) return;
+          const gaps   = _.zipWith(_.tail(timestamps), _.initial(timestamps), (a, b) => _.round((a - b) / 1000, 1));
+          const avg    = _.round(_.mean(gaps), 1);
+          const max    = _.round(_.min(gaps), 1);
+          const now    = Date.now();
+          const recent = _.filter(timestamps, t => now - t < 3000);
+          setStats({ avg, max, streak: _.size(recent) });
+        }, 300),
+        []
+      );
+
+      useEffect(() => {
+        const interval = setInterval(() => {
+          $('#musicBar span').each(function () {
+            const h = _.random(4, 28);
+            $(this).animate({ height: h }, 200);
+          });
+        }, 300);
+        return () => clearInterval(interval);
+      }, []);
+
+      useEffect(() => {
+        $(document).on('mousemove', (e) => {
+          $('#tooltip').css({ left: e.clientX + 14, top: e.clientY + 14 });
+        });
+      }, []);
+
+      const handleClick = useCallback((e) => {
+        const now = Date.now();
+        clickTimestamps.current = [...clickTimestamps.current, now];
+        updateStats(clickTimestamps.current);
+
+        setClickCount(c => c + 1);
+        setMsgIndex(messages.indexOf(_.sample(messages)));
+        setGradIndex(gradients.indexOf(_.sample(gradients)));
+
+        setTextPop(true);
+        setTimeout(() => setTextPop(false), 150);
+
+        let shakes = 0;
+        const shake = setInterval(() => {
+          $('#loveCard').css('transform', shakes % 2 === 0 ? 'rotate(-2deg) scale(1.02)' : 'rotate(2deg) scale(1.02)');
+          shakes++;
+          if (shakes > 5) {
+            clearInterval(shake);
+            $('#loveCard').css({ transform: '', transition: 'transform .2s, box-shadow .2s' });
+          }
+        }, 60);
+
+        const tip = _.sample(tooltipMessages);
+        $('#tooltip').text(tip).removeClass('hidden').delay(1200).queue(function(){ $(this).addClass('hidden').dequeue(); });
+
+        $('.badge').addClass('text-blue-400').removeClass('text-slate-600');
+        setTimeout(() => $('.badge').addClass('text-slate-600').removeClass('text-blue-400'), 400);
+
+        const newHearts = _.times(6, (i) => ({
+          id: now + i,
+          x: e.clientX + _.random(-40, 40),
+          y: e.clientY,
+          emoji: _.sample(emojis),
+        }));
+        setHearts(h => [...h, ...newHearts]);
+        setTimeout(() => {
+          setHearts(h => h.filter(hrt => !newHearts.find(n => n.id === hrt.id)));
+        }, 1400);
+
+      }, [clickCount]);
+
+      return (
+        <>
+          {/* top bar */}
+          <div className="fixed top-0 left-0 right-0 h-14 bg-[#161b22] border-b border-blue-500/10 flex items-center px-6 gap-3 z-10">
+            <span className="font-mono text-sm text-blue-400">⚛️ react://</span>
+            <span className="text-xs text-slate-500 font-mono">+ tailwind + jquery + lodash</span>
+            <div className="ml-auto">
+              <MusicBar />
+            </div>
+          </div>
+
+          {/* main content */}
+          <div className="mt-14 flex flex-col items-center gap-5 px-4 w-full max-w-md">
+
+            {/* badge */}
+            <div className="w-full flex items-center gap-2 bg-blue-500/5 border border-blue-500/20 rounded-lg px-4 py-2 font-mono text-xs text-blue-300/70">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 dot-blink"></span>
+              React 18 · Tailwind CSS · jQuery · Lodash · all via CDN
+            </div>
+
+            {/* card */}
+            <div
+              id="loveCard"
+              className="w-full rounded-2xl cursor-pointer overflow-hidden card-anim shimmer relative"
+              style={{
+                background: gradients[gradIndex],
+                boxShadow: '0 20px 60px rgba(88,166,255,0.25)'
+              }}
+              onClick={handleClick}
+            >
+              <div className="flex flex-col items-center gap-3 py-10 px-6 relative z-10">
+                <span
+                  className="text-4xl italic font-mono text-white tracking-wide"
+                  style={{
+                    transform: textPop ? 'scale(0.8)' : 'scale(1)',
+                    opacity: textPop ? 0.5 : 1,
+                    transition: 'transform .15s, opacity .15s'
+                  }}
+                >
+                  {messages[msgIndex]}
+                </span>
+                <span className="text-xs text-white/50 font-mono">
+                  {clickCount === 0 ? 'click the card ✨' : `clicked ${clickCount} times 🚀`}
+                </span>
+              </div>
+            </div>
+
+            {/* stats */}
+            {clickCount >= 2 && (
+              <div className="flex gap-3 w-full">
+                {[
+                  { val: `${stats.avg}s`, lbl: 'avg delay' },
+                  { val: `${stats.max}s`, lbl: 'fastest' },
+                  { val: `${stats.streak}x`, lbl: 'last 3s' },
+                ].map((s, i) => (
+                  <div key={i} className="flex-1 bg-[#161b22] border border-blue-500/10 rounded-xl p-3 text-center">
+                    <span className="block text-xl font-mono font-semibold text-blue-400">{s.val}</span>
+                    <span className="text-[10px] text-slate-600 uppercase tracking-widest">{s.lbl}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* badge */}
+            <div className="badge text-slate-600 font-mono text-sm transition-colors duration-300">
+              {clickCount === 0 ? 'click the card ✨' : `clicked ${clickCount} times 🚀`}
+            </div>
+
+            {/* dev credit */}
+            <div className="flex items-center gap-2 border border-slate-800 rounded-full px-4 py-1.5 text-[11px] font-mono text-slate-700">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 dot-blink"></span>
+              developed by Fahril ⚡
+            </div>
+
+          </div>
+
+          {/* hearts */}
+          {hearts.map(h => (
+            <div key={h.id} className="heart" style={{ left: h.x, top: h.y }}>
+              {h.emoji}
+            </div>
+          ))}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
